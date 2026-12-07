@@ -161,6 +161,13 @@ bool PointerModelM32_SegmentOffset::has_free_segments(std::size_t const count) c
 }
 
 
+bool PointerModelM32_SegmentOffset::can_address_block(std::size_t const size) const
+{
+    // Include the one-past pointer in this block's segment.
+    return size <= std::numeric_limits<Offset>::max();
+}
+
+
 std::size_t PointerModelM32_SegmentOffset::sizeof_pointer()
 {
     return sizeof(Segment) + sizeof(Offset);

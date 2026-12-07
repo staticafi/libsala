@@ -20,6 +20,12 @@ set_target_properties(${THIS_TARGET_NAME} PROPERTIES
     RELWITHDEBINFO_OUTPUT_NAME "${THIS_TARGET_NAME}_${CMAKE_SYSTEM_NAME}_RelWithDebInfo"
     )
 
+if(BUILD_TESTING)
+    add_executable(sala-aligned-malloc-test tests/aligned_malloc.cpp)
+    target_link_libraries(sala-aligned-malloc-test PRIVATE sala)
+    add_test(NAME sala-aligned-malloc COMMAND sala-aligned-malloc-test)
+endif()
+
 if(DEFINED LIBSALA_INSTALL_DIR)
     install(TARGETS ${THIS_TARGET_NAME} DESTINATION "${LIBSALA_INSTALL_DIR}")
 endif(DEFINED LIBSALA_INSTALL_DIR)

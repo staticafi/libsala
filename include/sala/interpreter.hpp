@@ -64,6 +64,7 @@ protected:
     void do_stacksave() override;
     void do_stackrestore() override;
     void do_malloc() override;
+    void do_aligned_malloc() override;
     void do_free() override;
 
     void do_add_s8() override;

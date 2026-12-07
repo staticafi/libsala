@@ -309,6 +309,42 @@ void Interpreter::do_malloc()
 }
 
 
+void Interpreter::do_aligned_malloc()
+{
+    auto const width = state().pointer_model()->sizeof_pointer();
+    if (instruction().modifier() != Instruction::Modifier::NONE || operands().size() != 3 ||
+        operands()[0]->count() != width || operands()[1]->count() != width || operands()[2]->count() != width)
+    {
+        state().set_stage(ExecState::Stage::FINISHED);
+        state().set_termination(ExecState::Termination::ERROR, "sala::Interpreter",
+            state().make_error_message("Invalid ALIGNED_MALLOC operands."));
+        return;
+    }
+    auto const alignment = operands()[1]->as_size();
+    auto const size = operands()[2]->as_size();
+    if (alignment != 0 && (alignment & (alignment - 1)) == 0 &&
+        size != 0 && size % alignment == 0 && state().can_allocate(size) &&
+        state().has_free_segments(1) && state().pointer_model()->can_address_block(size))
+    {
+        try
+        {
+            MemBlock mb{ state().pointer_model(), size, std::align_val_t{alignment} };
+            // A guest pointer need not be the numerical host address (e.g. M32).
+            std::uint64_t address = 0;
+            state().pointer_model()->write_pointer_as_uint64(reinterpret_cast<MemPtr>(&address), mb.start());
+            if (address != 0 && address % alignment == 0)
+            {
+                state().heap_segment().emplace(mb.start(), mb);
+                operands().front()->write<MemPtr>(mb.start());
+                return;
+            }
+        }
+        catch (std::bad_alloc const&) {}
+    }
+    operands().front()->write<std::nullptr_t>(nullptr);
+}
+
+
 void Interpreter::do_free()
 {
     state().heap_segment().erase( operands().front()->read<MemPtr>() );

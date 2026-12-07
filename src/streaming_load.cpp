@@ -30,6 +30,7 @@ static Instruction::Opcode instruction_opcode_from_name(std::string const& opcod
         { "STACKSAVE", Instruction::Opcode::STACKSAVE },
         { "STACKRESTORE", Instruction::Opcode::STACKRESTORE },
         { "MALLOC", Instruction::Opcode::MALLOC },
+        { "ALIGNED_MALLOC", Instruction::Opcode::ALIGNED_MALLOC },
         { "FREE", Instruction::Opcode::FREE },
         { "ADD", Instruction::Opcode::ADD },
         { "SUB", Instruction::Opcode::SUB },

@@ -43,6 +43,7 @@ struct InstrSwitch
     virtual void do_stacksave() {}
     virtual void do_stackrestore() {}
     virtual void do_malloc() {}
+    virtual void do_aligned_malloc() {}
     virtual void do_free() {}
 
     virtual void do_add_s8() {}
