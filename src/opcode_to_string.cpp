@@ -23,6 +23,7 @@ std::string instruction_opcode_to_string(Instruction::Opcode const opcode)
         case Instruction::Opcode::STACKSAVE: return "STACKSAVE"; break;
         case Instruction::Opcode::STACKRESTORE: return "STACKRESTORE"; break;
         case Instruction::Opcode::MALLOC: return "MALLOC"; break;
+        case Instruction::Opcode::ALIGNED_MALLOC: return "ALIGNED_MALLOC"; break;
         case Instruction::Opcode::FREE: return "FREE"; break;
         case Instruction::Opcode::ADD: return "ADD"; break;
         case Instruction::Opcode::SUB: return "SUB"; break;

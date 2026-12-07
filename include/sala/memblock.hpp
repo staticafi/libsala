@@ -5,6 +5,7 @@
 #   include <vector>
 #   include <unordered_map>
 #   include <memory>
+#   include <new>
 #   include <cstdint>
 
 namespace sala::detail {
@@ -12,7 +13,7 @@ namespace sala::detail {
 
 struct MemBlockData final
 {
-    MemBlockData(PointerModel* pointer_model, MemPtr start_addr, std::size_t num_bytes, std::uint8_t init_value);
+    MemBlockData(PointerModel* pointer_model, MemPtr start_addr, std::size_t num_bytes, std::size_t alignment);
     ~MemBlockData();
     PointerModel* pointer_model() const { return pointer_model_; }
     MemPtr start() const { return bytes; }
@@ -30,10 +31,14 @@ struct MemBlockData final
     void write_pointer_as_uint32(MemPtr const ptr) const { pointer_model()->write_pointer_as_uint32(start(), ptr); }
     void write_pointer_as_uint64(MemPtr const ptr) const { pointer_model()->write_pointer_as_uint64(start(), ptr); }
 private:
+    struct DeleteBytes {
+        std::size_t alignment;
+        void operator()(std::uint8_t* ptr) const noexcept;
+    };
     PointerModel* pointer_model_;
+    std::unique_ptr<std::uint8_t[], DeleteBytes> owned_;
     std::uint8_t* bytes;
     std::size_t count_;
-    bool is_memory_owner;
 };
 
 
@@ -71,6 +76,7 @@ namespace sala {
 struct MemBlock final
 {
     MemBlock();
+    MemBlock(PointerModel* pointer_model, std::size_t num_bytes, std::align_val_t alignment);
     MemBlock(PointerModel* pointer_model, MemPtr start_addr, std::size_t num_bytes, std::uint8_t init_value = 0xcd);
     MemBlock(PointerModel* pointer_model, std::size_t num_bytes, std::uint8_t init_value = 0xcd)
         : MemBlock{ pointer_model, nullptr, num_bytes, init_value }
@@ -103,6 +109,8 @@ struct MemBlock final
 
 private:
 
+    MemBlock(PointerModel* pointer_model, MemPtr start_addr, std::size_t num_bytes,
+             std::uint8_t init_value, std::size_t alignment);
     std::shared_ptr<detail::MemBlockData> data_;
 };
 

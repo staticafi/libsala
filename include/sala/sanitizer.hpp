@@ -45,6 +45,7 @@ private:
     void do_alloca() override;
     void do_stackrestore() override;
     void do_malloc() override;
+    void do_aligned_malloc() override { do_malloc(); }
     void do_free() override;
     void do_div_s8() override;
     void do_div_s16() override;

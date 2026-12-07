@@ -267,9 +267,8 @@ struct Instruction
         // Let p by the address (pointer) stored in bytes of vN. The instruction
         // frees (releases) the sequence of bytes, where p points to the first
         // byte of the sequence.
-        // Assumptions: The address p must be exactly the address returned by some preceding
-        //              MALLOC instruction and the current instruction is the first FREE
-        //              instruction executed for that address since that MALLOC.
+        // Assumptions: p is NULL or is the base of a live allocation returned by
+        //              MALLOC or ALIGNED_MALLOC. FREE of NULL has no effect.
         FREE,
 
         // ADD x vN nM nH
@@ -582,6 +581,14 @@ struct Instruction
         //              There must be a preceding execution of the corresponding VA_START instruction.
         //              There must follow an execution of the corresponding VA_END instruction.
         VA_COPY,
+
+        // ALIGNED_MALLOC n vN nA nM
+        // Allocate m bytes of heap storage as for MALLOC. On success the
+        // target-visible address in vN is a multiple of a and can be FREEd.
+        // Return NULL for unsupported alignments (including zero and non-powers
+        // of two), zero size, a size not divisible by a, or allocation failure.
+        // All three operands have target pointer width; a and m are unsigned.
+        ALIGNED_MALLOC,
     };
 
     enum struct Modifier

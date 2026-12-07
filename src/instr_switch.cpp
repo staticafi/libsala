@@ -36,6 +36,7 @@ bool InstrSwitch::do_instruction_switch()
         case Instruction::Opcode::STACKSAVE: do_stacksave(); return false;
         case Instruction::Opcode::STACKRESTORE: do_stackrestore(); return false;
         case Instruction::Opcode::MALLOC: do_malloc(); return false;
+        case Instruction::Opcode::ALIGNED_MALLOC: do_aligned_malloc(); return false;
         case Instruction::Opcode::FREE: do_free(); return false;
 
         case Instruction::Opcode::ADD:
